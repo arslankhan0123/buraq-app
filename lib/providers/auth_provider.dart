@@ -42,6 +42,8 @@ class AuthProvider extends ChangeNotifier {
     }
 
     api.token = token;
+    await prefs.setString('token', token);
+    await prefs.setString('base_url', baseUrl);
     final cached = prefs.getString('user');
     if (cached != null) {
       try {
@@ -82,6 +84,9 @@ class AuthProvider extends ChangeNotifier {
     api.token = token;
     user = AppUser.fromJson(data['user'] as Map<String, dynamic>);
     await _storage.write(key: 'token', value: token);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', token);
+    await prefs.setString('base_url', baseUrl);
     await _persistUser();
     status = AuthStatus.signedIn;
     notifyListeners();
@@ -145,6 +150,7 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {}
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user');
+    await prefs.remove('token');
     await prefs.remove('location_queue');
     onSignedOut?.call();
   }

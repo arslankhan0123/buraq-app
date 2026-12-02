@@ -6,10 +6,12 @@ import 'core/theme.dart';
 import 'providers/auth_provider.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
+import 'services/bg_location.dart';
 import 'services/location_tracker.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initBackgroundService();
 
   final api = ApiClient();
   final auth = AuthProvider(api);
