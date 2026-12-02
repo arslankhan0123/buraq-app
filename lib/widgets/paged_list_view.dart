@@ -86,17 +86,16 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Row(children: [
           Expanded(
             child: TextField(
               decoration: InputDecoration(
                 hintText: widget.searchHint,
-                prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (v) {
                 _debounce?.cancel();
@@ -107,19 +106,29 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
               },
             ),
           ),
-          const SizedBox(width: 8),
-          DropdownButton<String?>(
-            value: _status,
-            hint: const Text('Status'),
-            items: const [
-              DropdownMenuItem(value: null, child: Text('All')),
-              DropdownMenuItem(value: 'active', child: Text('Active')),
-              DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
-            ],
-            onChanged: (v) {
-              _status = v;
-              _load(reset: true);
-            },
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String?>(
+                value: _status,
+                borderRadius: BorderRadius.circular(14),
+                icon: const Icon(Icons.tune_rounded, size: 18),
+                items: const [
+                  DropdownMenuItem(value: null, child: Text('All')),
+                  DropdownMenuItem(value: 'active', child: Text('Active')),
+                  DropdownMenuItem(value: 'inactive', child: Text('Inactive')),
+                ],
+                onChanged: (v) {
+                  _status = v;
+                  _load(reset: true);
+                },
+              ),
+            ),
           ),
         ]),
       ),
@@ -134,12 +143,21 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     if (_items.isEmpty && _error != null) {
       return ErrorView(message: _error!, onRetry: () => _load(reset: true));
     }
-    if (_items.isEmpty) return Center(child: Text(widget.emptyText));
+    if (_items.isEmpty) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.inbox_rounded, size: 56, color: Theme.of(context).colorScheme.outline),
+          const SizedBox(height: 8),
+          Text(widget.emptyText),
+        ]),
+      );
+    }
 
     return RefreshIndicator(
       onRefresh: () => _load(reset: true),
       child: ListView.builder(
         controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _items.length + 1,
         itemBuilder: (context, i) {
@@ -154,7 +172,9 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           }
           return Padding(
             padding: const EdgeInsets.all(16),
-            child: Center(child: Text('$_total total')),
+            child: Center(
+                child: Text('$_total total',
+                    style: TextStyle(color: Theme.of(context).colorScheme.outline))),
           );
         },
       ),

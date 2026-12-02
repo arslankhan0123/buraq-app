@@ -1,41 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../core/theme.dart';
+import '../providers/auth_provider.dart';
+import '../widgets/app_scaffold.dart';
 import 'companies_screen.dart';
 import 'location_screen.dart';
 import 'profile_screen.dart';
 import 'sites_screen.dart';
 
-class HomeShell extends StatefulWidget {
+class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
-
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
 
   static const _titles = ['Companies', 'Sites', 'Duty & location', 'Profile'];
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(_titles[_index])),
-      body: IndexedStack(index: _index, children: const [
-        CompaniesScreen(),
-        SitesScreen(),
-        LocationScreen(),
-        ProfileScreen(),
-      ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.business_outlined), selectedIcon: Icon(Icons.business), label: 'Companies'),
-          NavigationDestination(icon: Icon(Icons.location_city_outlined), selectedIcon: Icon(Icons.location_city), label: 'Sites'),
-          NavigationDestination(icon: Icon(Icons.my_location_outlined), selectedIcon: Icon(Icons.my_location), label: 'Duty'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+    final user = context.watch<AuthProvider>().user;
+    final name = user?.name ?? 'User';
+
+    return ValueListenableBuilder<int>(
+      valueListenable: appTab,
+      builder: (context, index, _) => AppScaffold(
+        title: _titles[index],
+        subtitle: 'Hello, ${name.split(' ').first}',
+        tabIndex: index,
+        onTab: (i) => appTab.value = i,
+        actions: [
+          GestureDetector(
+            onTap: () => appTab.value = 3,
+            child: CircleAvatar(
+              radius: 17,
+              backgroundColor: kAccent,
+              child: Text(_initials(name),
+                  style: const TextStyle(
+                      color: kBrandDark, fontWeight: FontWeight.w800, fontSize: 13)),
+            ),
+          ),
         ],
+        body: IndexedStack(index: index, children: const [
+          CompaniesScreen(),
+          SitesScreen(),
+          LocationScreen(),
+          ProfileScreen(),
+        ]),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/common.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -74,8 +75,13 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
+    return AppScaffold(
+      title: 'Sign in',
+      subtitle: 'Buraq workspace',
+      showBottomBar: false,
+      footer: const AppFooterNote(),
       body: SafeArea(
+        top: false,
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

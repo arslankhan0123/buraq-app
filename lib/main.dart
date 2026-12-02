@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
+import 'core/theme.dart';
 import 'providers/auth_provider.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
@@ -34,15 +35,8 @@ class BuraqApp extends StatelessWidget {
     return MaterialApp(
       title: 'Buraq',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF0F766E),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color(0xFF0F766E),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
       home: Consumer<AuthProvider>(
         builder: (context, auth, _) {
           switch (auth.status) {

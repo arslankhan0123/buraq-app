@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../models/models.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/common.dart';
 import '../widgets/paged_list_view.dart';
 
@@ -28,15 +29,15 @@ class SitesScreen extends StatelessWidget {
         });
         return Paged.fromJson(res, Site.fromJson);
       },
-      itemBuilder: (context, s) => ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.location_city)),
-        title: Text(s.name),
-        subtitle: Text([
+      itemBuilder: (context, s) => ListCard(
+        icon: Icons.location_city_rounded,
+        title: s.name,
+        subtitle: [
           if ((s.companyName ?? '').isNotEmpty) s.companyName,
           if ((s.code ?? '').isNotEmpty) s.code,
           if ((s.city ?? '').isNotEmpty) s.city,
-        ].join(' • ')),
-        trailing: StatusChip(s.status),
+        ].join(' • '),
+        status: s.status,
         onTap: () => Navigator.push(
             context, MaterialPageRoute(builder: (_) => SiteDetailScreen(id: s.id, name: s.name))),
       ),
@@ -71,8 +72,11 @@ class _SiteDetailScreenState extends State<SiteDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.name)),
+    return AppScaffold(
+      title: widget.name,
+      subtitle: 'Site details',
+      showBack: true,
+      tabIndex: 1,
       body: FutureBuilder<Site>(
         future: _future,
         builder: (context, snap) {

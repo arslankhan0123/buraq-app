@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
 import '../models/models.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/common.dart';
 import '../widgets/paged_list_view.dart';
 import 'sites_screen.dart';
@@ -25,14 +26,14 @@ class CompaniesScreen extends StatelessWidget {
         });
         return Paged.fromJson(res, Company.fromJson);
       },
-      itemBuilder: (context, c) => ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.business)),
-        title: Text(c.name),
-        subtitle: Text([
+      itemBuilder: (context, c) => ListCard(
+        icon: Icons.business_rounded,
+        title: c.name,
+        subtitle: [
           if ((c.city ?? '').isNotEmpty) c.city,
           '${c.sitesCount} site(s)',
-        ].join(' • ')),
-        trailing: StatusChip(c.status),
+        ].join(' • '),
+        status: c.status,
         onTap: () => Navigator.push(
             context, MaterialPageRoute(builder: (_) => CompanyDetailScreen(id: c.id, name: c.name))),
       ),
@@ -67,8 +68,11 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.name)),
+    return AppScaffold(
+      title: widget.name,
+      subtitle: 'Company details',
+      showBack: true,
+      tabIndex: 0,
       body: FutureBuilder<Company>(
         future: _future,
         builder: (context, snap) {
